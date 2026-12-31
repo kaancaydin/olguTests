@@ -3,7 +3,7 @@ import dotenv, { config } from "dotenv";
 dotenv.config();
 
 test("tasnif", async ({ page }) => {
-  test.setTimeout(900000);
+  test.setTimeout(900000); //toplam test süresi 15dk, uzun işlemler için süre kaldırılmak için 0 konulmalı
   //variables
   const adminInfo = {
     name: process.env.ADMIN_USER ?? "",
@@ -54,18 +54,26 @@ test("tasnif", async ({ page }) => {
       if (altKlasorSayisi === 0) {
         await page.getByRole("button").nth(1).click();
         //await page.getByRole("link", { name: "  Yeni Klasör" }).click(); //tıklamıyor!!
-        await page.locator('a[data-i18n="ebys.dosyatasnifplani.yeniklasor"]').click();
+        await page
+          .locator('a[data-i18n="ebys.dosyatasnifplani.yeniklasor"]')
+          .click(); //yeni klasör butonu, üstteki ile değiştirildi
         await page
           .getByText(
             "OTOMATİK BÖLÜMLEME YAPILMASINselectSeçiniz...OTOMATİK BÖLÜMLEME",
           )
           .click();
-        const tur = page.getByRole("option", { name: settings.tur, exact:true }); //tür locator(yıllık)
-        await expect(tur).toBeVisible();//görünür olmasını bekle
-        await tur.scrollIntoViewIfNeeded();//gerekirse aşağı kaydır
+        const tur = page.getByRole("option", {
+          name: settings.tur,
+          exact: true,
+        }); //tür locator(yıllık)
+        await expect(tur).toBeVisible(); //görünür olmasını bekle
+        await tur.scrollIntoViewIfNeeded(); //gerekirse aşağı kaydır
         await tur.click(); //tıkla
         const bolumlemeDegeri = page.getByRole("textbox").nth(2);
-        console.log("Bölümleme değeri input:",await bolumlemeDegeri.isEnabled())
+        console.log(
+          "Bölümleme değeri input:",
+          await bolumlemeDegeri.isEnabled(),
+        );
         await expect(bolumlemeDegeri).toBeEnabled(); //tür seçildikten sonra input aktif olana kadar bekle
         await bolumlemeDegeri.click();
         await bolumlemeDegeri.fill(settings.bolumlemeVal);
@@ -84,31 +92,32 @@ test("tasnif", async ({ page }) => {
         console.log("bu grup zaten yer alıyor", g); //gruplar var mı sırayla kontrol et
         continue;
       }
-// 1. Yeni Kullanıcı Grubu (+) butonuna tıkla
-const erisimHakkiEkle = page.locator('button[data-bind*="yeniKullaniciGrubu"]');
-await erisimHakkiEkle.scrollIntoViewIfNeeded();
-await expect(erisimHakkiEkle).toBeVisible();
-await erisimHakkiEkle.click();
+      // 1. Yeni Kullanıcı Grubu (+) butonuna tıkla
+      const erisimHakkiEkle = page.locator(
+        'button[data-bind*="yeniKullaniciGrubu"]',
+      );
+      await erisimHakkiEkle.scrollIntoViewIfNeeded();
+      await expect(erisimHakkiEkle).toBeVisible();
+      await erisimHakkiEkle.click();
 
-// 2. Dialog ve içindeki listbox'ı (Seçiniz... kutusunu) yakala
-const dialog = page.getByRole("dialog", { name: /Erişim Hakkı/i });
-const grupDropdown = dialog.getByRole("listbox");
+      // 2. Dialog ve içindeki listbox'ı (Seçiniz... kutusunu) yakala
+      const dialog = page.getByRole("dialog", { name: /Erişim Hakkı/i });
+      const grupDropdown = dialog.getByRole("listbox");
 
-await expect(grupDropdown).toBeVisible();
-await grupDropdown.click(); // <-- Eksik olan yer burasıydı, artık kutunun kendisine tıklıyor
+      await expect(grupDropdown).toBeVisible();
+      await grupDropdown.click(); // <-- Eksik olan yer burasıydı, artık kutunun kendisine tıklıyor
 
-// 3. Listeden grubu seç
-const grupSecim = page.getByRole("option", {
-  name: g,
-  exact: true,
-});
-await expect(grupSecim).toBeVisible();
-await grupSecim.click();
+      // 3. Listeden grubu seç
+      const grupSecim = page.getByRole("option", {
+        name: g,
+        exact: true,
+      });
+      await expect(grupSecim).toBeVisible();
+      await grupSecim.click();
 
-// 4. Dialog içindeki Tamam butonuna bas
-await dialog.getByRole("button", { name: "Tamam" }).click();
-await expect(dialog).toBeHidden();
-
+      // 4. Dialog içindeki Tamam butonuna bas
+      await dialog.getByRole("button", { name: "Tamam" }).click();
+      await expect(dialog).toBeHidden();
     }
   }
 });
@@ -130,8 +139,13 @@ test("giris", async ({ page }) => {
 test("testErisim", async ({ page }) => {
   const groups = ["SİSTEM YÖNETİCİLERİ", "BAŞKAN YRD. 10 (HARBİ KURT)"];
   await page.goto("https://e-belediye.cigli.bel.tr:88/ui/#/login");
+<<<<<<< HEAD
   await page.getByRole("textbox", { name: "Kullanıcı Adı" }).fill(process.env.ADMIN_USER ?? ""); 
   await page.getByRole("textbox", { name: "Şifre" }).fill(process.env.ADMIN_PASSWORD ?? "");
+=======
+  await page.getByRole("textbox", { name: "Kullanıcı Adı" }).fill(process.env.ADMIN_USER ?? "");
+  await page.getByRole("textbox", { name: "Şifre" }).fill(process.env.ADMIN_PASSWORD ?? "");
+>>>>>>> 97a597b (tasnifler yüklendi)
   await page.goto(
     "https://e-belediye.cigli.bel.tr:88/ui/#/modules/ebys/dosyatasnifplani",
   );
@@ -155,8 +169,13 @@ test("testFull", async ({ page }) => {
     "https://e-belediye.cigli.bel.tr:88/ui/#/modules/ebys/dosyatasnifplani",
   );
   await page.goto("https://e-belediye.cigli.bel.tr:88/ui/#/login");
+<<<<<<< HEAD
   await page.getByRole("textbox", { name: "Kullanıcı Adı" }).fill(process.env.ADMIN_USER ?? ""); 
   await page.getByRole("textbox", { name: "Şifre" }).fill(process.env.ADMIN_PASSWORD ?? "");
+=======
+  await page.getByRole("textbox", { name: "Kullanıcı Adı" }).fill(process.env.ADMIN_USER ?? "");
+  await page.getByRole("textbox", { name: "Şifre" }).fill(process.env.ADMIN_PASSWORD ?? "");
+>>>>>>> 97a597b (tasnifler yüklendi)
   await page.getByText("Başkan Yrd. 10 (Harbi Kurt)").dblclick();
   await page.locator("span").filter({ hasText: "Burs İşleri" }).first().click();
   await page.getByText("772 Burs İşleri").dblclick();
